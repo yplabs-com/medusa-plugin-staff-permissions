@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-lola.7
+
+- Add an **Activity log** permission (`audit.read`, view only) for host routes that read an audit trail, so someone can review who did what without being an administrator. Administrator implies it.
+
 ## 0.1.0-lola.6
 
 - Let signed-in staff load the dashboard shell's module, search-index, announcement and one-row notification reads. Medusa 2.20+ added them after the 2.19 inventory, so they were refused to everyone but administrators, and the settings shell (Profile included) re-mounted in a request loop instead of rendering.

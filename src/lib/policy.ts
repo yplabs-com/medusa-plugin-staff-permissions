@@ -10,6 +10,7 @@ const groups = [
   ["content", "Content and media", "Pages, blogs, navigation, images and redirects. Manage includes publishing and deletion."],
   ["marketing", "Promotions", "Discounts, campaigns and merchandising offers. Manage includes bulk changes and deletion."],
   ["reports", "Reports", "Sales reports, costs, exports and personal saved definitions. Manage also creates, updates and deletes team report definitions, changes report configuration and imports costs."],
+  ["audit", "Activity log", "Who changed or looked at what, and when: staff, agent and partner requests and the actions a host records. View only: nobody can change the record."],
   ["developer", "API and agent access", "Secret and publishable API keys, machine access and workflow executions. Administrators need it ticked like anyone else; owners always have it. Only someone who has it can give or remove it."],
 ] as const
 
@@ -18,7 +19,10 @@ export const PERMISSION_CATALOGUE = groups.map(([id, label, description]) => ({
   permissions: [
     { id: `${id}.read`, label: "View" },
     { id: `${id}.manage`, label: "Manage" },
-  ].filter((permission) => !["fulfillment", "developer"].includes(id) || permission.id.endsWith(".manage")),
+  ].filter((permission) =>
+    ["fulfillment", "developer"].includes(id) ? permission.id.endsWith(".manage")
+      : id === "audit" ? permission.id.endsWith(".read")
+        : true),
 }))
 export const PERMISSION_IDS: string[] = PERMISSION_CATALOGUE.flatMap((group) => group.permissions.map((permission) => permission.id))
 

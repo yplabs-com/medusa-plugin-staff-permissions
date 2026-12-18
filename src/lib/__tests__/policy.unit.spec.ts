@@ -13,6 +13,7 @@ import { enforceStaffAccess } from "../middleware"
 import {
   createPolicy,
   hasStaffPermission,
+  PERMISSION_IDS,
   normalizeAdminPath,
   type StaffPolicyAccess,
 } from "../policy"
@@ -593,6 +594,26 @@ describe("enforceStaffAccess", () => {
       access: { user_id: "user_owner", owner: true, administrator: true, permissions: ["developer.manage"] },
     })
     await expectNext(owner)
+  })
+
+  it("lets audit.read holders and administrators read a host route mapped to the activity log", async () => {
+    const mapped = (access: Record<string, unknown>, auth_context = userAuth) => {
+      const ctx = gate({ originalUrl: "/admin/activity", auth_context, access })
+      jest.mocked(ctx.getPolicy).mockReturnValue(createPolicy({
+        ...resolved,
+        routes: { "/admin/activity": { GET: "audit.read" } },
+      }))
+      return ctx
+    }
+    await expectForbidden(mapped({ permissions: ["orders.manage", "customers.manage"] }))
+    await expectNext(mapped({ permissions: ["audit.read"] }))
+    await expectNext(mapped(
+      { user_id: "user_admin", owner: false, administrator: true, permissions: [] },
+      { actor_type: "user", actor_id: "user_admin" },
+    ))
+    // View only: there is nothing to manage in a record nobody may change.
+    expect(PERMISSION_IDS).toContain("audit.read")
+    expect(PERMISSION_IDS).not.toContain("audit.manage")
   })
 
   it("denies non-GET on an owner user record even for administrators", async () => {

@@ -73,8 +73,9 @@ Saving records an audit entry in the same database transaction. Conflicting edit
 | Content and media | `content` | Pages, blogs, navigation, images and redirects | Publishing and deletion |
 | Promotions | `marketing` | Discounts, campaigns and merchandising offers | Bulk changes and deletion |
 | Reports | `reports` | Sales reports, costs, exports and personal saved definitions | Team report definitions, report configuration and cost imports |
+| Activity log | `audit` | Who changed or looked at what, on host routes mapped to `audit.read` | — (view only) |
 
-Permission ids are `<group>.read` and `<group>.manage`. Fulfilment exposes `fulfillment.manage` only.
+Permission ids are `<group>.read` and `<group>.manage`. Fulfilment exposes `fulfillment.manage` only; Activity log exposes `audit.read` only, since nobody may change the record it reads, and Administrator implies it.
 
 **Administrator** grants full Admin access, including staff management and unmapped routes, except API and agent access. It is not a recovery owner.
 
